@@ -68,16 +68,43 @@ pipeline {
                 }
             }
         }
-
         stage('Build') {
             steps {
                 sh 'python3 -m compileall src'
                 sh 'python3 -m zipfile -c devops-22.zip src Dockerfile'
+
                 archiveArtifacts artifacts: 'devops-22.zip',
                                  fingerprint: true
+
+                stash name: 'docker-source',
+                      includes: 'src/**,Dockerfile',
+                      excludes: '**/__pycache__/**'
             }
         }
-    }
+
+        stage('Docker') {
+            agent {
+                label 'windows-docker'
+            }
+
+            stages {
+                stage('Docker Build') {
+                    steps {
+                        deleteDir()
+                        unstash 'docker-source'
+
+                        bat 'docker version'
+                        bat 'docker build -t devops-22:ci-%BUILD_NUMBER% .'
+                    }
+                }
+
+                stage('Docker Run') {
+                    steps {
+                        bat 'docker run --rm devops-22:ci-%BUILD_NUMBER%'
+                    }
+                }
+            }
+        }
 
     post {
         success {
