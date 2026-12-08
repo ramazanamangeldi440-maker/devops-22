@@ -1,3 +1,4 @@
+import runpy
 import pytest
 
 from src.app import add, subtract, multiply, divide
@@ -22,3 +23,13 @@ def test_divide():
 def test_divide_by_zero():
     with pytest.raises(ValueError):
         divide(10, 0)
+def test_main(capsys):
+    runpy.run_path("src/app.py", run_name="__main__")
+
+    output = capsys.readouterr().out
+
+    assert "DevOps-22 Calculator" in output
+    assert "Addition: 15" in output
+    assert "Subtraction: 5" in output
+    assert "Multiplication: 50" in output
+    assert "Division: 2.0" in output
