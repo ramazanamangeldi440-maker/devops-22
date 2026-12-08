@@ -105,6 +105,7 @@ pipeline {
                 }
             }
         }
+    }
 
     post {
         success {
