@@ -26,4 +26,6 @@ def main():
 
 if __name__ == "__main__":
     main()
-ф
+def broken_function():
+    operation()
+    operation = sum
